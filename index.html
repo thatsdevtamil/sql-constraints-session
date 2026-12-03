@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Constraints – Session Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3FBF5;--ink:#14301F;--mut:#4d6b58;--g:#2E9E5B;--gl:#DFF5E6;--nn:#3B82F6;--uq:#F59E0B;--pk:#8B5CF6;--fk:#EC4899;--ck:#0D9488;--df:#0369A1;--red:#EF4444;--line:#cfe8d7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif}
+header{background:linear-gradient(120deg,#DFF5E6,#fff 60%);padding:30px 20px 18px;border-bottom:3px solid var(--g)}
+.wrap{max-width:1000px;margin:auto}
+h1{margin:0 0 6px;font-size:clamp(26px,5vw,42px);font-weight:800}
+header p{margin:0;color:var(--mut)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.badge{padding:4px 14px;border-radius:99px;color:#fff;font-weight:800;font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px 12px}
+nav button{border:2px solid var(--line);background:#fff;border-radius:99px;padding:6px 16px;font:700 14px Nunito,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap}
+nav button:hover{border-color:var(--c)}nav button.on{background:var(--c);border-color:var(--c);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+main{padding:22px 16px 60px}
+.pane{display:none}.pane.on{display:block;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h2{font-size:28px;margin:6px 0 4px;color:var(--c)}h3{margin:18px 0 8px}
+.ico{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--c);font-size:26px;vertical-align:middle;margin-right:8px}
+.card{background:#fff;border:2px solid var(--line);border-radius:16px;padding:14px 18px;margin:12px 0}
+.rule{border-left:8px solid var(--c);background:#fff;border-radius:12px;padding:12px 16px;margin:14px 0;font-weight:700;font-size:17px;box-shadow:0 2px 0 var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+pre.code{background:#10281A;color:#e6f7ec;border-radius:12px;padding:12px 14px;margin:8px 0;overflow-x:auto;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+.k{color:#7dd3fc;font-weight:700}.s{color:#fcd34d}.n{color:#f9a8d4}.cm{color:#86a893}
+.btn{background:var(--c,var(--g));color:#fff;border:0;border-radius:12px;padding:8px 16px;font:800 14px Nunito,sans-serif;cursor:pointer;margin:4px 6px 4px 0}
+.btn:hover{filter:brightness(1.1)}.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.ex{background:#fff;border:2px solid var(--line);border-radius:14px;padding:6px 12px 10px;margin:10px 0}
+.res{margin-top:6px;padding:8px 12px;border-radius:10px;font-weight:700;display:none}
+.res.ok{display:block;background:#d1fae5;border:2px solid var(--g)}.res.no{display:block;background:#fee2e2;border:2px solid var(--red)}
+.ts{overflow-x:auto;margin:8px 0}
+table.t{border-collapse:separate;border-spacing:0;font-size:14px;min-width:280px;border-radius:10px;overflow:hidden;border:2px solid var(--c)}
+.t th{background:var(--c);color:#fff;padding:6px 12px;text-align:left}.t td{padding:6px 12px;border-top:1px solid var(--line);background:#fff}
+.t th.kk{text-decoration:underline}.nl{color:#9ca3af}
+.t tr.new td{background:#d1fae5;animation:pop .5s}
+.in{border:2px solid var(--line);border-radius:10px;padding:7px 10px;font:inherit;width:128px;background:#fff;color:var(--ink)}
+label{font-weight:800;font-size:13px;display:inline-block;margin-right:6px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 14px;margin:6px 0;font:600 15px Nunito,sans-serif;cursor:pointer;color:var(--ink)}
+.opt:hover{border-color:var(--g)}.opt.ok{background:#d1fae5;border-color:var(--g)}.opt.no{background:#fee2e2;border-color:var(--red)}
+.say{background:#fff;border:2px dashed var(--c);border-radius:12px;padding:10px 14px;margin-top:10px}
+.cs{width:100%;border-collapse:collapse;font-size:14px}.cs th,.cs td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;background:#fff}.cs th{background:var(--g);color:#fff}
+.tag{display:inline-block;padding:1px 10px;border-radius:8px;color:#fff;font-weight:800;font-size:13px;white-space:nowrap}
+.mnemonic{text-align:center;font-size:19px;font-weight:800;padding:14px;background:#fff;border:3px solid var(--g);border-radius:16px;margin:18px 0}
+svg{max-width:100%;height:auto;display:block;margin:8px auto}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){.pane.on,.t tr.new td{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>🛡️ Constraints in SQL</h1>
+<p>Let the database guard your data: rules that reject bad rows before they get in.</p>
+<div class="badges"><span class="badge" style="background:var(--nn)">NOT NULL</span><span class="badge" style="background:var(--uq)">UNIQUE</span><span class="badge" style="background:var(--pk)">PRIMARY KEY</span><span class="badge" style="background:var(--fk)">FOREIGN KEY</span><span class="badge" style="background:var(--ck)">CHECK</span><span class="badge" style="background:var(--df)">DEFAULT</span></div>
+</div></header>
+<nav><div class="wrap" id="nav"></div></nav>
+<main><div class="wrap" id="panes">
+
+<section class="pane" id="p-ov" data-name="Overview" data-c="#2E9E5B" style="--c:#2E9E5B">
+<h2>What are constraints?</h2>
+<div class="rule">A <b>constraint</b> is a rule attached to a table or column. The database checks it on every INSERT, UPDATE and DELETE, and <u>rejects the statement</u> if the rule would be broken.</div>
+<div id="gate"></div>
+<h3>Why not just validate in the app?</h3>
+<div class="grid">
+<div class="card">🧱 <b>Last line of defence.</b> Apps, scripts, imports and manual SQL all pass through the same rules.</div>
+<div class="card">🎯 <b>Data integrity.</b> Constraints are how normalized designs stay correct: keys and foreign keys encode the relationships.</div>
+<div class="card">📝 <b>Self-documenting.</b> Reading the schema tells you what is allowed.</div>
+</div>
+<h3>Our running example</h3>
+<p>Three tables from the normalization session: <b>students</b>, <b>courses</b> and <b>enrollments</b>. Click the tabs to meet each constraint.</p>
+<div class="grid">
+<div class="card"><b>Column-level</b><pre class="code">age INT CHECK (age >= 16)</pre>Written next to one column.</div>
+<div class="card"><b>Table-level</b><pre class="code">CONSTRAINT chk_dates
+  CHECK (end_date >= start_date)</pre>Needed for multi-column rules and composite keys. Naming it makes errors readable.</div>
+</div>
+</section>
+
+<section class="pane" id="p-play" data-name="Playground" data-c="#2E9E5B" style="--c:#2E9E5B">
+<h2>🎮 Constraint playground</h2>
+<p>A tiny simulated database. Try to break it, and read the error.</p>
+<pre class="code">CREATE TABLE students (
+  student_id INT PRIMARY KEY,
+  name  VARCHAR(50) NOT NULL,
+  email VARCHAR(80) UNIQUE,
+  age   INT CONSTRAINT chk_age CHECK (age >= 16)
+);</pre>
+<div class="card"><h3 style="margin-top:0">A · INSERT INTO students</h3>
+<label for="a1">id</label><input class="in" id="a1" style="width:70px"> <label for="a2">name</label><input class="in" id="a2"> <label for="a3">email</label><input class="in" id="a3"> <label for="a4">age</label><input class="in" id="a4" style="width:70px">
+<div><button class="btn" id="aGo">▶ Insert</button><button class="btn alt" data-p="4|Dev|dev@x.com|21">✅ Valid</button><button class="btn alt" data-p="1|Eve|eve@x.com|30">Duplicate id</button><button class="btn alt" data-p="5||nm@x.com|24">NULL name</button><button class="btn alt" data-p="6|Fay|asha@x.com|28">Duplicate email</button><button class="btn alt" data-p="7|Gita|gita@x.com|12">Age 12</button><button class="btn alt" data-p="8|Hari|hari@x.com|">Age NULL</button></div>
+<pre class="code" id="aSql">-- your statement appears here</pre><div class="res" id="aRes"></div><div id="sT"></div></div>
+<div class="card"><h3 style="margin-top:0">B · enrollments &amp; FOREIGN KEY</h3>
+<div class="grid"><div><p><b>Enroll</b></p><label for="b1">student_id</label><input class="in" id="b1" style="width:70px"> <label for="b2">course_id</label><input class="in" id="b2" style="width:70px"> <button class="btn" id="bGo">▶ Enroll</button><div><button class="btn alt" data-e="3|101">3 → 101 ✅</button><button class="btn alt" data-e="99|101">99 → 101</button><button class="btn alt" data-e="1|555">1 → 555</button><button class="btn alt" data-e="1|101">1 → 101 again</button></div></div>
+<div><p><b>Delete a student</b></p><label for="d1">student_id</label><input class="in" id="d1" style="width:70px" value="1"> <label for="d2">ON DELETE</label><select class="in" id="d2" style="width:120px"><option>RESTRICT</option><option>CASCADE</option></select> <button class="btn" id="dGo" style="--c:var(--red)">🗑️ Delete</button></div></div>
+<div class="res" id="bRes"></div>
+<div class="grid"><div><p class="cap"><b>courses</b></p><div id="cT"></div></div><div><p class="cap"><b>enrollments</b></p><div id="eT"></div></div></div></div>
+<button class="btn alt" id="reset">↩️ Reset database</button>
+</section>
+
+<section class="pane" id="p-man" data-name="Manage constraints" data-c="#475569" style="--c:#475569">
+<h2>Adding &amp; dropping constraints</h2>
+<div class="rule">Use <b>ALTER TABLE</b>. Always give constraints a <u>name</u>, because you need it to drop them and it makes error messages readable.</div>
+<pre class="code">ALTER TABLE students ADD CONSTRAINT pk_students PRIMARY KEY (student_id);
+ALTER TABLE students ADD CONSTRAINT uq_email UNIQUE (email);
+ALTER TABLE students ADD CONSTRAINT chk_age CHECK (age >= 16);
+ALTER TABLE enrollments ADD CONSTRAINT fk_enr_student
+  FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE;
+ALTER TABLE students ALTER COLUMN status SET DEFAULT 'active';  -- PostgreSQL</pre>
+<h3>Dropping differs by database</h3>
+<div class="ts"><table class="cs"><tr><th>Task</th><th>PostgreSQL</th><th>MySQL</th><th>SQL Server</th></tr>
+<tr><td>Drop PK</td><td>DROP CONSTRAINT pk_name</td><td>DROP PRIMARY KEY</td><td>DROP CONSTRAINT pk_name</td></tr>
+<tr><td>Drop FK</td><td>DROP CONSTRAINT fk_name</td><td>DROP FOREIGN KEY fk_name</td><td>DROP CONSTRAINT fk_name</td></tr>
+<tr><td>Drop UNIQUE</td><td>DROP CONSTRAINT uq_name</td><td>DROP INDEX uq_name</td><td>DROP CONSTRAINT uq_name</td></tr>
+<tr><td>Drop CHECK</td><td>DROP CONSTRAINT chk_name</td><td>DROP CHECK chk_name (8.0.16+)</td><td>DROP CONSTRAINT chk_name</td></tr>
+<tr><td>Make NOT NULL</td><td>ALTER COLUMN c SET NOT NULL</td><td>MODIFY c VARCHAR(50) NOT NULL</td><td>ALTER COLUMN c VARCHAR(50) NOT NULL</td></tr></table></div>
+<h3>Best practices</h3>
+<div class="grid">
+<div class="card">🏷️ <b>Naming:</b> <code>pk_</code>, <code>fk_</code>, <code>uq_</code>, <code>chk_</code> prefixes plus table and column.</div>
+<div class="card">🧼 <b>Clean first.</b> Adding a constraint fails if existing rows break it. Find offenders:
+<pre class="code">SELECT email, COUNT(*)
+FROM students
+GROUP BY email
+HAVING COUNT(*) > 1;</pre></div>
+<div class="card">⏱️ <b>Add early.</b> Constraints are cheapest to define at CREATE TABLE time, before bad data exists.</div>
+<div class="card">⚖️ <b>Cost:</b> every write is checked and keys are indexed, so a little write overhead buys a lot of safety. Bulk loads sometimes load first and add constraints after.</div>
+</div>
+</section>
+
+<section class="pane" id="p-q" data-name="Practice quiz" data-c="#2E9E5B" style="--c:#2E9E5B">
+<h2>Practice quiz</h2><div id="quiz"></div><div class="say" id="score">Score: 0 / 8</div>
+</section>
+
+<section class="pane" id="p-cs" data-name="Cheat sheet" data-c="#2E9E5B" style="--c:#2E9E5B">
+<h2>Cheat sheet</h2>
+<div class="ts"><table class="cs">
+<tr><th>Constraint</th><th>Guarantees</th><th>NULL allowed?</th><th>How many?</th></tr>
+<tr><td><span class="tag" style="background:var(--nn)">NOT NULL</span></td><td>A value is always present</td><td>No</td><td>Per column</td></tr>
+<tr><td><span class="tag" style="background:var(--uq)">UNIQUE</span></td><td>No duplicates</td><td>Yes (SQL Server: one NULL)</td><td>Many per table</td></tr>
+<tr><td><span class="tag" style="background:var(--pk)">PRIMARY KEY</span></td><td>Unique + not null row identity</td><td>No</td><td>One (can be composite)</td></tr>
+<tr><td><span class="tag" style="background:var(--fk)">FOREIGN KEY</span></td><td>Value exists in parent table</td><td>Yes</td><td>Many per table</td></tr>
+<tr><td><span class="tag" style="background:var(--ck)">CHECK</span></td><td>Row satisfies a condition</td><td>Passes if result is unknown</td><td>Many per table</td></tr>
+<tr><td><span class="tag" style="background:var(--df)">DEFAULT</span></td><td>Fallback value when omitted</td><td>Explicit NULL stays NULL</td><td>One per column</td></tr></table></div>
+<div class="mnemonic">PRIMARY KEY = UNIQUE + NOT NULL · FOREIGN KEY = “must exist in the parent” · CHECK = “condition must not be FALSE”</div>
+</section>
+
+</div></main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const KW='CREATE|TABLE|INT|VARCHAR|DECIMAL|DATE|PRIMARY|KEY|FOREIGN|REFERENCES|NOT|NULL|UNIQUE|CHECK|DEFAULT|CONSTRAINT|ON|DELETE|CASCADE|RESTRICT|INSERT|INTO|VALUES|ALTER|ADD|DROP|COLUMN|SET|SELECT|FROM|GROUP|BY|HAVING|COUNT|CURRENT_DATE|LIKE|UPDATE|WHERE|MODIFY|INDEX';
+const RX=new RegExp(`(--[^\\n]*)|('[^']*')|\\b(${KW})\\b|\\b(\\d+)\\b`,'gi');
+const hl=t=>esc(t).replace(RX,(m,c,s,k,n)=>c?`<span class="cm">${c}</span>`:s?`<span class="s">${s}</span>`:k?`<span class="k">${k}</span>`:`<span class="n">${n}</span>`);
+const T=(h,r,key=[],c)=>`<div class="ts"><table class="t" ${c?`style="--c:${c}"`:''}><tr>${h.map((x,i)=>`<th class="${key.includes(i)?'kk':''}">${key.includes(i)?'🔑 ':''}${x}</th>`).join('')}</tr>${r.map(row=>`<tr class="${row.nw?'new':''}">${row.map(v=>`<td>${v===null?'<i class="nl">NULL</i>':esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+
+/* constraint panes */
+const CON=[
+['nn','NOT NULL','🚫','#3B82F6','The column must always have a value. <b>NULL</b> (missing or unknown) is rejected.',
+`CREATE TABLE students (
+  student_id INT,
+  name  VARCHAR(50) NOT NULL,
+  email VARCHAR(80)
+);`,['NULL is not 0 and not an empty string. It means “no value / unknown”.','Use it for facts the business can’t live without: name, order date, amount.','It is column-level only: there is no table-level NOT NULL.','Omitting a NOT NULL column with no DEFAULT also fails.'],
+[["INSERT INTO students (student_id, name) VALUES (1, 'Asha');",1,'Accepted. email is nullable, so it is stored as NULL.'],["INSERT INTO students (student_id, name) VALUES (2, NULL);",0,'ERROR: null value in column “name” violates not-null constraint.'],["INSERT INTO students (student_id) VALUES (3);",0,'ERROR: name was omitted, so it would be NULL (and there is no default).']]],
+['uq','UNIQUE','🎫','#F59E0B','No two rows may share the same value in this column (or combination of columns).',
+`CREATE TABLE students (
+  student_id INT,
+  email VARCHAR(80) UNIQUE,
+  phone VARCHAR(15),
+  CONSTRAINT uq_phone UNIQUE (phone)
+);
+-- composite: UNIQUE (student_id, course_id)`,['A table can have many UNIQUE constraints.','NULLs: PostgreSQL and MySQL allow several NULLs; SQL Server allows only one.','It creates an index behind the scenes, so lookups on that column get faster too.','Use it for natural identifiers that are not the primary key: email, username, PAN, phone.'],
+[["INSERT INTO students (student_id, email) VALUES (2, 'bilal@x.com');",1,'Accepted. The email is new.'],["INSERT INTO students (student_id, email) VALUES (3, 'asha@x.com');  -- asha@x.com already exists",0,'ERROR: duplicate key value violates unique constraint on email.'],["INSERT INTO students (student_id, email) VALUES (4, NULL);",1,'Accepted. NULL is “unknown”, not a duplicate (PostgreSQL / MySQL).']]],
+['pk','PRIMARY KEY','🔑','#8B5CF6','Uniquely identifies each row. <b>PRIMARY KEY = UNIQUE + NOT NULL</b>, and there is only one per table.',
+`CREATE TABLE courses (
+  course_id INT PRIMARY KEY,
+  course_name VARCHAR(50) NOT NULL
+);
+
+-- composite primary key
+CREATE TABLE enrollments (
+  student_id INT,
+  course_id  INT,
+  PRIMARY KEY (student_id, course_id)
+);`,['One per table, but it may span several columns (composite).','Surrogate keys auto-generate: AUTO_INCREMENT (MySQL), GENERATED … AS IDENTITY (PostgreSQL), IDENTITY (SQL Server).','Prefer stable, short values that never change.','Keys are what 2NF and 3NF are about: every non-key column depends on the key.'],
+[["INSERT INTO courses VALUES (102, 'SQL');  -- 101 exists",1,'Accepted. 102 is new.'],["INSERT INTO courses VALUES (101, 'Java');",0,'ERROR: duplicate key value violates primary key constraint.'],["INSERT INTO courses VALUES (NULL, 'ML');",0,'ERROR: primary key columns cannot be NULL.'],["INSERT INTO enrollments VALUES (1, 102);  -- (1,101) exists",1,'Accepted. The pair (1,102) is different from (1,101).'],["INSERT INTO enrollments VALUES (1, 101);",0,'ERROR: duplicate pair (1,101). The composite key must be unique as a whole.']]],
+['fk','FOREIGN KEY','🔗','#EC4899','A value here must already exist in the parent table’s key, or be NULL. It keeps relationships valid.',
+`CREATE TABLE enrollments (
+  student_id INT,
+  course_id  INT,
+  PRIMARY KEY (student_id, course_id),
+  FOREIGN KEY (student_id) REFERENCES students(student_id)
+    ON DELETE CASCADE,
+  FOREIGN KEY (course_id) REFERENCES courses(course_id)
+    ON DELETE RESTRICT
+);`,['The referenced column must be a PRIMARY KEY or UNIQUE.','Insert parents first, then children. Delete children first, or let ON DELETE do it.','A nullable FK column may be NULL, which means “no parent”.','FK columns are not indexed automatically in every database, so index them for joins.'],
+[["INSERT INTO enrollments VALUES (3, 101);  -- student 3 and course 101 exist",1,'Accepted. Both parents exist.'],["INSERT INTO enrollments VALUES (99, 101);",0,'ERROR: insert violates foreign key constraint: student 99 does not exist.'],["DELETE FROM courses WHERE course_id = 101;  -- ON DELETE RESTRICT",0,'ERROR: course 101 is still referenced by enrollments.'],["DELETE FROM students WHERE student_id = 1;  -- ON DELETE CASCADE",1,'Student 1 and all of their enrollment rows are deleted.']],
+`<h3>Referential actions (ON DELETE / ON UPDATE)</h3><div class="grid">
+<div class="card"><span class="tag" style="background:#64748b">RESTRICT / NO ACTION</span><br>Block deleting the parent while children exist. Safest default.</div>
+<div class="card"><span class="tag" style="background:#EF4444">CASCADE</span><br>Delete (or update) the children automatically. Convenient, but one delete can ripple widely.</div>
+<div class="card"><span class="tag" style="background:#F59E0B">SET NULL</span><br>Children stay, their FK becomes NULL. The column must be nullable.</div>
+<div class="card"><span class="tag" style="background:#0D9488">SET DEFAULT</span><br>Children get the column’s DEFAULT value (not supported everywhere).</div></div>`],
+['ck','CHECK','🧪','#0D9488','Each row must satisfy a condition you define. The row is rejected only if the condition is <b>FALSE</b>.',
+`CREATE TABLE students (
+  age INT CHECK (age >= 16),
+  email VARCHAR(80),
+  CONSTRAINT chk_email CHECK (email LIKE '%@%')
+);
+CREATE TABLE courses (
+  fee DECIMAL(8,2),
+  CHECK (fee >= 0)
+);`,['If the condition evaluates to NULL (unknown), the row passes. Pair CHECK with NOT NULL when needed.','It can compare columns of the same row: CHECK (end_date >= start_date).','It cannot look at other tables. Use a foreign key (or a trigger) for that.','MySQL enforces CHECK from 8.0.16; older versions parsed it and ignored it.'],
+[["INSERT INTO students (age) VALUES (22);",1,'Accepted. 22 >= 16 is TRUE.'],["INSERT INTO students (age) VALUES (12);",0,'ERROR: new row violates check constraint (age >= 16).'],["INSERT INTO students (age) VALUES (NULL);",1,'Accepted! NULL >= 16 is unknown, not false. Add NOT NULL to block it.']]],
+['df','DEFAULT','🪄','#0369A1','If no value is supplied for the column, use this one automatically.',
+`CREATE TABLE students (
+  student_id INT PRIMARY KEY,
+  status    VARCHAR(10) DEFAULT 'active',
+  joined_on DATE DEFAULT CURRENT_DATE,
+  credits   INT NOT NULL DEFAULT 0
+);`,['Applied when the column is omitted from INSERT, or you write DEFAULT.','An explicit NULL stays NULL. It does not trigger the default.','Great partner for NOT NULL: NOT NULL DEFAULT 0.','Strictly it is a column property, but it is taught with constraints. Dates: CURRENT_DATE / CURRENT_TIMESTAMP (SQL Server: GETDATE()).'],
+[["INSERT INTO students (student_id) VALUES (1);",1,"Stored: status = 'active', joined_on = today, credits = 0."],["INSERT INTO students (student_id, status) VALUES (2, 'paused');",1,"Stored: status = 'paused'. Your value wins over the default."],["INSERT INTO students (student_id, credits) VALUES (3, NULL);",0,'ERROR: credits is NOT NULL, and explicit NULL does not fall back to the default.']]]
+];
+const fkSvg=`<svg viewBox="0 0 600 170" width="600" role="img" aria-label="enrollments points to students and courses"><defs><marker id="mf" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#EC4899"/></marker></defs>
+<rect x="8" y="20" width="150" height="110" rx="12" fill="#8B5CF6" fill-opacity=".12" stroke="#8B5CF6" stroke-width="2"/><text x="83" y="42" text-anchor="middle" font-weight="800" font-size="14">students (parent)</text><text x="24" y="70" font-size="13">🔑 student_id</text><text x="24" y="92" font-size="13">name</text><text x="24" y="114" font-size="13">email</text>
+<rect x="225" y="20" width="150" height="110" rx="12" fill="#EC4899" fill-opacity=".12" stroke="#EC4899" stroke-width="2"/><text x="300" y="42" text-anchor="middle" font-weight="800" font-size="14">enrollments (child)</text><text x="238" y="70" font-size="13">🔑🔗 student_id</text><text x="238" y="92" font-size="13">🔑🔗 course_id</text>
+<rect x="442" y="20" width="150" height="110" rx="12" fill="#8B5CF6" fill-opacity=".12" stroke="#8B5CF6" stroke-width="2"/><text x="517" y="42" text-anchor="middle" font-weight="800" font-size="14">courses (parent)</text><text x="458" y="70" font-size="13">🔑 course_id</text><text x="458" y="92" font-size="13">course_name</text>
+<line x1="225" y1="70" x2="162" y2="70" stroke="#EC4899" stroke-width="3" marker-end="url(#mf)"/><line x1="375" y1="92" x2="438" y2="92" stroke="#EC4899" stroke-width="3" marker-end="url(#mf)"/>
+<text x="300" y="158" text-anchor="middle" font-size="12" font-weight="800" fill="#be185d">every child value must point to an existing parent row</text></svg>`;
+const panes=CON.map(([id,name,ico,c,rule,sql,pts,ex,extra])=>`<section class="pane" id="p-${id}" data-name="${name}" data-c="${c}" style="--c:${c}"><h2><span class="ico">${ico}</span>${name}</h2><div class="rule">${rule}</div>${id=='fk'?fkSvg:''}<div class="grid"><div><b>Syntax</b><pre class="code">${sql.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre></div><div><b>Key points</b><ul>${pts.map(p=>`<li>${p}</li>`).join('')}</ul></div></div>${extra||''}<h3>▶ Try it: which statements succeed?</h3>${ex.map(e=>`<div class="ex"><pre class="code">${e[0].replace(/</g,'&lt;')}</pre><button class="btn" data-ok="${e[1]}">▶ Run</button><div class="res"></div><span hidden>${e[2]}</span></div>`).join('')}</section>`).join('');
+$('#p-ov').insertAdjacentHTML('afterend',panes);
+document.querySelectorAll('pre.code').forEach(p=>{if(!p.dataset.h){p.innerHTML=hl(p.textContent);p.dataset.h=1}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(!b)return;const r=b.parentNode.querySelector('.res'),ok=b.dataset.ok==='1';r.className='res '+(ok?'ok':'no');r.textContent=(ok?'✅ ':'❌ ')+b.parentNode.querySelector('span').textContent});
+
+/* overview illustration */
+$('#gate').innerHTML=`<svg viewBox="0 0 600 220" width="600" role="img" aria-label="Constraints accept valid rows and reject invalid ones"><defs><marker id="mg" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#2E9E5B"/></marker><marker id="mr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" fill="#EF4444"/></marker></defs>
+<g font-size="13" font-weight="700"><rect x="8" y="20" width="150" height="40" rx="10" fill="#d1fae5" stroke="#2E9E5B" stroke-width="2"/><text x="83" y="45" text-anchor="middle">(1, 'Asha', 22)</text>
+<rect x="8" y="90" width="150" height="40" rx="10" fill="#fee2e2" stroke="#EF4444" stroke-width="2"/><text x="83" y="115" text-anchor="middle">(2, NULL, 25)</text>
+<rect x="8" y="160" width="150" height="40" rx="10" fill="#fee2e2" stroke="#EF4444" stroke-width="2"/><text x="83" y="185" text-anchor="middle">(3, 'Dev', 12)</text></g>
+<rect x="245" y="6" width="110" height="208" rx="16" fill="#DFF5E6" stroke="#2E9E5B" stroke-width="3"/><text x="300" y="104" text-anchor="middle" font-size="34">🛡️</text><text x="300" y="130" text-anchor="middle" font-size="13" font-weight="800">Constraints</text>
+<line x1="160" y1="40" x2="243" y2="40" stroke="#2E9E5B" stroke-width="3" marker-end="url(#mg)"/><line x1="357" y1="40" x2="440" y2="40" stroke="#2E9E5B" stroke-width="3" marker-end="url(#mg)"/>
+<line x1="160" y1="110" x2="238" y2="110" stroke="#EF4444" stroke-width="3" marker-end="url(#mr)"/><text x="170" y="150" font-size="12" font-weight="800" fill="#b91c1c">❌ NOT NULL</text>
+<line x1="160" y1="180" x2="238" y2="180" stroke="#EF4444" stroke-width="3" marker-end="url(#mr)"/><text x="170" y="214" font-size="12" font-weight="800" fill="#b91c1c">❌ CHECK (age ≥ 16)</text>
+<rect x="445" y="6" width="147" height="208" rx="12" fill="#fff" stroke="#8B5CF6" stroke-width="3"/><text x="518" y="30" text-anchor="middle" font-weight="800" font-size="14">students</text><line x1="445" y1="40" x2="592" y2="40" stroke="#8B5CF6" stroke-width="2"/><text x="455" y="64" font-size="12">(1, 'Asha', 22) ✅</text></svg>`;
+
+/* playground */
+const S0=()=>[[1,'Asha','asha@x.com',22],[2,'Bilal','bilal@x.com',25],[3,'Chitra','chitra@x.com',19]];
+let S,E,C=[[101,'Python',4999],[102,'SQL',3999]];
+const reset=()=>{S=S0();E=[[1,101],[1,102],[2,101]];$('#aRes').className='res';$('#bRes').className='res';$('#aSql').innerHTML=hl('-- your statement appears here');draw()};
+function draw(nw){$('#sT').innerHTML=T(['student_id','name','email','age'],S.map((r,i)=>Object.assign([...r],{nw:nw&&i==S.length-1})),[0],'#8B5CF6');$('#cT').innerHTML=T(['course_id','course_name','fee'],C,[0],'#8B5CF6');$('#eT').innerHTML=T(['student_id 🔗','course_id 🔗'],E,[0,1],'#EC4899')}
+const msg=(id,ok,t)=>{const r=$(id);r.className='res '+(ok?'ok':'no');r.textContent=(ok?'✅ ':'❌ ')+t};
+$('#aGo').onclick=()=>{const g=i=>$('#a'+i).value.trim(),id=g(1),nm=g(2),em=g(3),ag=g(4),q=v=>v===''?'NULL':"'"+v.replace(/'/g,"''")+"'";
+$('#aSql').innerHTML=hl(`INSERT INTO students VALUES (${id===''?'NULL':id}, ${q(nm)}, ${q(em)}, ${ag===''?'NULL':ag});`);
+const R='#aRes';
+if(id==='')return msg(R,0,'ERROR: PRIMARY KEY violation: student_id cannot be NULL.');
+if(!/^-?\d+$/.test(id))return msg(R,0,'ERROR: student_id must be an integer.');
+if(S.some(r=>r[0]==+id))return msg(R,0,`ERROR: PRIMARY KEY violation: duplicate key student_id = ${id}.`);
+if(nm==='')return msg(R,0,'ERROR: NOT NULL violation: column “name” cannot be NULL.');
+if(em!==''&&S.some(r=>r[2]&&r[2].toLowerCase()==em.toLowerCase()))return msg(R,0,`ERROR: UNIQUE violation: email “${em}” already exists.`);
+if(ag!==''&&!/^-?\d+$/.test(ag))return msg(R,0,'ERROR: age must be an integer.');
+if(ag!==''&&+ag<16)return msg(R,0,`ERROR: CHECK violation chk_age: age >= 16 is FALSE for ${ag}.`);
+S.push([+id,nm,em===''?null:em,ag===''?null:+ag]);draw(1);msg(R,1,ag===''?'1 row inserted. age is NULL, so CHECK evaluates to unknown and passes.':'1 row inserted.')};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{b.dataset.p.split('|').forEach((v,i)=>$('#a'+(i+1)).value=v);$('#aGo').click()});
+$('#bGo').onclick=()=>{const s=$('#b1').value.trim(),c=$('#b2').value.trim(),R='#bRes';
+if(!/^\d+$/.test(s)||!/^\d+$/.test(c))return msg(R,0,'ERROR: both ids must be integers (NULL is not allowed in a primary key).');
+if(!S.some(r=>r[0]==+s))return msg(R,0,`ERROR: FOREIGN KEY violation: student ${s} does not exist in students.`);
+if(!C.some(r=>r[0]==+c))return msg(R,0,`ERROR: FOREIGN KEY violation: course ${c} does not exist in courses.`);
+if(E.some(r=>r[0]==+s&&r[1]==+c))return msg(R,0,`ERROR: PRIMARY KEY violation: pair (${s}, ${c}) already exists.`);
+E.push([+s,+c]);draw();msg(R,1,'1 enrollment inserted.')};
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const[s,c]=b.dataset.e.split('|');$('#b1').value=s;$('#b2').value=c;$('#bGo').click()});
+$('#dGo').onclick=()=>{const id=+$('#d1').value,act=$('#d2').value,R='#bRes';
+if(!S.some(r=>r[0]==id))return msg(R,1,'0 rows deleted: no such student.');
+const kids=E.filter(r=>r[0]==id).length;
+if(kids&&act==='RESTRICT')return msg(R,0,`ERROR: cannot delete student ${id}: ${kids} enrollment row(s) reference it (ON DELETE RESTRICT).`);
+S=S.filter(r=>r[0]!=id);E=E.filter(r=>r[0]!=id);draw();msg(R,1,kids?`Deleted student ${id} and ${kids} enrollment row(s) (ON DELETE CASCADE).`:`Deleted student ${id}. No child rows.`)};
+$('#reset').onclick=reset;reset();
+
+/* quiz */
+const Q=[['PRIMARY KEY is equivalent to which combination?',['UNIQUE + NOT NULL','UNIQUE + CHECK','NOT NULL + DEFAULT','FOREIGN KEY + UNIQUE'],0,'A primary key is unique and can never be NULL.'],
+['How many primary keys can a table have?',['Exactly one (possibly composite)','One per column','Up to three','Unlimited'],0,'One per table, but it can span several columns.'],
+['CHECK (age >= 16) and you insert age = NULL. What happens?',['Rejected','Accepted','Table locks','Age becomes 16'],1,'The condition is unknown (not FALSE), so the row passes. Add NOT NULL to block it.'],
+['enrollments.student_id = 99 but no student 99 exists. Which constraint fires?',['UNIQUE','CHECK','FOREIGN KEY','DEFAULT'],2,'A foreign key requires the value to exist in the parent table.'],
+['What does ON DELETE CASCADE do?',['Blocks the delete','Deletes the child rows too','Sets child to NULL','Ignores the child rows'],1,'Deleting a parent row automatically deletes the rows that reference it.'],
+['status has DEFAULT \'active\'. You INSERT without mentioning status. Result?',['NULL','Error','\'active\'','Empty string'],2,'Omitted columns get their default.'],
+['Which constraint can have several rows containing NULL (in PostgreSQL/MySQL)?',['PRIMARY KEY','UNIQUE','NOT NULL','All of them'],1,'UNIQUE treats NULL as unknown, so multiple NULLs are allowed in most databases.'],
+['Which of these can a table have several of?',['PRIMARY KEY','UNIQUE constraints','Neither','Both'],1,'Many UNIQUE constraints are fine; only one PRIMARY KEY.']];
+let sc=0,done=0;
+$('#quiz').innerHTML=Q.map((q,i)=>`<div class="card"><b>${i+1}. ${esc(q[0])}</b>${q[1].map((o,j)=>`<button class="opt" data-q="${i}" data-j="${j}">${esc(o)}</button>`).join('')}<div id="y${i}"></div></div>`).join('');
+$('#quiz').onclick=e=>{const b=e.target.closest('.opt');if(!b||b.parentNode.dataset.d)return;const i=+b.dataset.q,j=+b.dataset.j,ok=j===Q[i][2];b.parentNode.dataset.d=1;b.classList.add(ok?'ok':'no');if(!ok)b.parentNode.querySelectorAll('.opt')[Q[i][2]].classList.add('ok');$('#y'+i).textContent=(ok?'✅ ':'❌ ')+Q[i][3];sc+=ok;done++;$('#score').textContent=`Score: ${sc} / ${Q.length}`+(done===Q.length?(sc>=7?' 🎉 Excellent!':' – review the notes and try again.'):'')};
+
+/* nav */
+const nav=$('#nav');
+document.querySelectorAll('.pane').forEach(p=>{const b=document.createElement('button');b.textContent=p.dataset.name;b.style.setProperty('--c',p.dataset.c);b.dataset.id=p.id;b.onclick=()=>show(p.id);nav.append(b)});
+function show(id){document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===id));nav.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));scrollTo({top:0,behavior:'smooth'});location.hash=id}
+show(location.hash.slice(1)&&$(location.hash)?location.hash.slice(1):'p-ov');
+</script>
+</body>
+</html>
